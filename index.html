@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Disposizione Classe Pro</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: #f5f0e8;
+    min-height: 100vh;
+    padding: 20px;
+    color: #1a1a1a;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP BAR */
+  .top-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .title-area h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+    color: #1a1a1a;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .subtitle {
+    font-size: 0.7rem;
+    color: #888;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .class-selector {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  select, input[type="text"], input[type="number"], textarea {
+    padding: 8px 12px;
+    border: 2px solid #1a1a1a;
+    background: #fffdf8;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+    border-radius: 0;
+  }
+  select:focus, input:focus, textarea:focus { border-color: #d4622a; }
+
+  .app { max-width: 950px; margin: 0 auto; flex: 1; width: 100%; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 2px solid #e0dbd0; padding-bottom: 15px;}
+  .tab {
+    padding: 7px 16px;
+    border: 2px solid #1a1a1a;
+    background: transparent;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .tab.active { background: #1a1a1a; color: #f5f0e8; }
+  .tab:hover:not(.active) { background: #e0dbd0; }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* BUTTONS */
+  .btn {
+    padding: 8px 16px;
+    border: 2px solid #1a1a1a;
+    background: #1a1a1a;
+    color: #f5f0e8;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: all 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #d4622a; border-color: #d4622a; color:#fffdf8;}
+  .btn.secondary { background: transparent; color: #1a1a1a; }
+  .btn.secondary:hover { background: #e0dbd0; border-color: #1a1a1a; color: #1a1a1a; }
+  .btn.big { padding: 14px 28px; font-size: 0.9rem; font-weight: 700; }
+
+  /* HOT BUTTONS SEPARATED */
+  .hot-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 2px dashed #e0dbd0;
+    flex-wrap: wrap;
+  }
+
+  /* FORMS & GRIDS */
+  .input-group { display: flex; gap: 8px; margin-bottom: 10px; width: 100%; align-items: stretch;}
+  .input-group input { flex: 1; }
+  
+  .bulk-box { border: 2px dashed #1a1a1a; padding: 15px; margin-bottom: 25px; background: transparent; }
+  .bulk-box textarea { width: 100%; min-height: 80px; resize: vertical; margin-bottom: 10px; font-size: 0.75rem; }
+  
+  .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+  .chip {
+    display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+    border: 1.5px solid #1a1a1a; background: #fffdf8; font-size: 0.78rem;
+  }
+  .chip .del { cursor: pointer; color: #999; font-size: 1rem; line-height: 1; font-weight: bold;}
+  .chip .del:hover { color: #d4622a; }
+
+  .info-text { font-size: 0.72rem; color: #888; margin-top: 15px; letter-spacing: 0.03em; }
+
+  /* LAYOUT PREVIEWS */
+  .layout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px;}
+  .layout-card {
+    border: 2px solid #1a1a1a; background: #fffdf8; padding: 15px; 
+    cursor: pointer; text-align: center; transition: all 0.15s;
+    display: flex; flex-direction: column; align-items: center; position: relative;
+  }
+  .layout-card:hover { border-color: #d4622a; }
+  .layout-card.sel { background: #1a1a1a; color: #f5f0e8; }
+  .layout-card.sel .mini-desk { border-color: #1a1a1a; background: #f5f0e8; }
+  .layout-card.sel .mini-group { border-color: #f5f0e8; }
+  
+  .del-layout { position: absolute; top: 4px; right: 8px; font-size: 1.1rem; font-weight: bold; color: #aaa; transition: color 0.1s; }
+  .del-layout:hover { color: #d4622a; }
+
+  .l-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; margin-bottom: 5px; padding: 0 10px;}
+  .l-desc { font-size: 0.65rem; text-transform: uppercase; margin-bottom: 15px; opacity: 0.8;}
+  
+  /* Mini CSS Classroom */
+  .mini-grid { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .mini-row { display: flex; gap: 6px; }
+  .mini-group { display: flex; border: 1.5px solid #1a1a1a; }
+  .mini-desk { width: 12px; height: 8px; border-right: 1px solid #1a1a1a; background: #e8e3d8;}
+  .mini-desk:last-child { border-right: none; }
+
+  /* CLASSROOM GRID (REAL) */
+  .classroom-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; overflow-x: auto; padding-bottom: 20px;}
+  .cattedra-row { width: 100%; display: flex; justify-content: center; margin-bottom: 15px; }
+  .cattedra { width: 160px; padding: 12px 20px; border: 2.5px solid #1a1a1a; background: #e8e3d8; text-align: center; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #1a1a1a; font-weight: bold;}
+  
+  .rows-area { display: flex; flex-direction: column; gap: 20px; width: 100%; align-items: center; }
+  .desk-row { display: flex; justify-content: center; gap: 24px; }
+  .desk-group { display: flex; border: 2.5px solid #1a1a1a; }
+  .desk { width: 100px; height: 60px; border-right: 1.5px solid #1a1a1a; display: flex; align-items: center; justify-content: center; background: #fffdf8; position: relative; overflow: hidden; }
+  .desk:last-child { border-right: none; }
+  .desk.empty { background: #f5f0e8; }
+  .desk.violation { background: #ffdfd4; border-color: #d4622a; }
+  .desk-name { font-size: 0.65rem; text-align: center; padding: 4px; line-height: 1.3; font-weight: 500; }
+  .desk-num { position: absolute; top: 3px; left: 4px; font-size: 0.5rem; color: #bbb; }
+
+  .msg-box { padding: 10px 16px; border: 1.5px solid #1a1a1a; font-size: 0.75rem; text-align: center; margin-bottom: 10px; width: 100%; font-weight: bold;}
+  .msg-box.err { background: #ffdfd4; border-color: #d4622a; color: #d4622a; }
+  .msg-box.ok { background: #e8e3d8; }
+
+  /* LAYOUT FORM */
+  .layout-form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;}
+  .layout-form input[type="text"] { flex: 2; min-width: 150px; }
+  .layout-form input[type="number"] { flex: 1; min-width: 80px; text-align: center; }
+
+  /* FIRMA */
+  .credits {
+    text-align: center;
+    font-size: 0.65rem;
+    color: #a09d96;
+    margin-top: 40px;
+    letter-spacing: 0.05em;
+    padding-bottom: 10px;
+  }
+
+</style>
+</head>
+<body>
+<div class="app">
+  
+  <div class="top-header">
+    <div class="title-area">
+      <h1>🏫 Disposizione Classe</h1>
+      <p class="subtitle">Gestore banchi e regole pro</p>
+    </div>
+    <div class="class-selector">
+      <select id="listSel" onchange="switchList(this.value)"></select>
+      <button class="btn secondary" onclick="createList()">+ Nuova Classe</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('studenti')">Studenti</button>
+    <button class="tab" onclick="showTab('separazioni')">Regole</button>
+    <button class="tab" onclick="showTab('layout')">Struttura</button>
+    <button class="tab" onclick="showTab('aula')">Aula</button>
+  </div>
+
+  <div class="panel active" id="panel-studenti">
+    <div class="input-group">
+      <input type="text" id="nameInput" placeholder="Aggiungi singolo studente (es. Rossi Mario)..." onkeydown="if(event.key==='Enter') addStudent()">
+      <button class="btn" onclick="addStudent()">+ Singolo</button>
+    </div>
+    <div class="bulk-box">
+      <p class="subtitle" style="margin-bottom:8px; color:#1a1a1a; font-weight:bold;">Importazione Multipla</p>
+      <textarea id="bulkInput" placeholder="Incolla qui una lista di nomi. Usa L'INVIO o la VIRGOLA per separare ogni studente!"></textarea>
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <button class="btn secondary" id="bulkBtn" onclick="addBulkStudents()">INCOLLA E AGGIUNGI</button>
+        <span style="font-size: 0.7rem; color: #888;">OPPURE</span>
+        <input type="file" id="fileInput" accept=".txt,.csv" style="display: none;" onchange="handleFileUpload(event)">
+        <button class="btn secondary" onclick="document.getElementById('fileInput').click()">CARICA FILE (.TXT / .CSV)</button>
+      </div>
+    </div>
+    <div class="chip-grid" id="studChips"></div>
+    <p class="info-text" id="studInfo"></p>
+    
+    <div class="hot-actions">
+      <button class="btn big" onclick="showTab('aula')">🎲 VAI ALL'ESTRAZIONE</button>
+      <button class="btn secondary big" onclick="clearStudents()">🗑️ SVUOTA LISTA</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-separazioni">
+    <p class="info-text" style="margin-top:0; margin-bottom:15px;">Seleziona due studenti che <b>NON</b> devono stare vicini (né di fianco, né davanti/dietro).</p>
+    <div class="input-group">
+      <select id="sepA"></select>
+      <select id="sepB"></select>
+      <button class="btn" onclick="addSep()">+ Vieta vicinanza</button>
+    </div>
+    <div class="chip-grid" id="sepList"></div>
+    <div class="hot-actions">
+      <button class="btn big" onclick="showTab('aula')">🎲 VAI ALL'ESTRAZIONE</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-layout">
+    <p class="info-text" style="margin-top:0; margin-bottom:15px;">Seleziona una struttura salvata o creane una su misura per questa classe.</p>
+    <div class="layout-grid" id="layoutCards"></div>
+
+    <div class="bulk-box" style="margin-top: 25px;">
+      <p class="subtitle" style="margin-bottom:8px; color:#1a1a1a; font-weight:bold;">+ Crea Nuova Struttura Personalizzata</p>
+      <div class="layout-form">
+        <input type="text" id="nlName" placeholder="Nome (es. Aula 3F)">
+        <input type="number" id="nlR" placeholder="Righe" title="Numero di file orizzontali">
+        <input type="number" id="nlG" placeholder="Gruppi" title="Numero di blocchi per ogni riga">
+        <input type="number" id="nlD" placeholder="Banchi" title="Numero di banchi uniti per ogni gruppo">
+        <button class="btn" onclick="addNewLayout()">Salva Layout</button>
+      </div>
+      <p class="info-text" style="margin-top:10px;">Righe = file orizzontali. Gruppi = blocchi di banchi staccati dai corridoi. Banchi = banchi uniti dentro un blocco.</p>
+    </div>
+    <div class="hot-actions">
+      <button class="btn big" onclick="showTab('aula')">🎲 VAI ALL'ESTRAZIONE</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-aula">
+    <div class="classroom-wrap">
+      <div class="cattedra-row"><div class="cattedra">cattedra</div></div>
+      <div class="rows-area" id="clGrid"></div>
+      <div id="clMsgs" style="width: 100%; margin-top: 15px;"></div>
+    </div>
+    <div class="hot-actions">
+      <button class="btn big" onclick="sortSeatsRespect()">🎲 ESTRAI (RISPETTA REGOLE)</button>
+      <button class="btn big secondary" onclick="sortSeatsPure()">🎲 RI-ESTRAI CASUALE</button>
+      <button class="btn big secondary" onclick="showTab('studenti')">✏️ MODIFICA LISTA</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="credits">by seba</div>
+
+<script>
+// --- RIPARAZIONE E INIZIALIZZAZIONE DATI (ANTI-BLOCCO) ---
+const DEFAULT_PRESETS = [
+  { name:'Standard', r:2,g:2,d:4 },
+  { name:'Aula Grande', r:3,g:2,d:4 },
+  { name:'Ferro cavallo', r:2,g:1,d:6 },
+  { name:'Banchi singoli', r:4,g:2,d:2 }
+];
+
+let D = JSON.parse(localStorage.getItem('randomizer_v7'));
+
+if (!D || !D.lists || !D.savedLayouts) {
+  let oldData = JSON.parse(localStorage.getItem('randomizer_v6')) || JSON.parse(localStorage.getItem('randomizer_v5'));
+  if (oldData && oldData.lists) {
+    D = oldData;
+  } else {
+    D = {
+      lists: { 'Classe 1': { students: [], seps: [], layout: { r:2, g:2, d:4, name:'Standard' } } },
+      cur: 'Classe 1'
+    };
+  }
+}
+
+if (!D.savedLayouts || !Array.isArray(D.savedLayouts)) D.savedLayouts = DEFAULT_PRESETS;
+if (!D.lists || Object.keys(D.lists).length === 0) D.lists = { 'Classe 1': { students: [], seps: [], layout: { r:2, g:2, d:4, name:'Standard' } } };
+if (!D.lists[D.cur]) D.cur = Object.keys(D.lists)[0];
+
+for (let k in D.lists) {
+  if (!D.lists[k].students) D.lists[k].students = [];
+  if (!D.lists[k].seps) D.lists[k].seps = [];
+  if (!D.lists[k].layout || !D.lists[k].layout.name) D.lists[k].layout = { r:2, g:2, d:4, name:'Standard' };
+}
+localStorage.setItem('randomizer_v7', JSON.stringify(D));
+
+function CL() { return D.lists[D.cur]; }
+function tot(l) { return l.r * l.g * l.d; }
+function saveData() { localStorage.setItem('randomizer_v7', JSON.stringify(D)); }
+
+// --- NAVIGAZIONE TABS ---
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', ['studenti','separazioni','layout','aula'][i] === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  
+  if (name === 'studenti') renderStudents();
+  if (name === 'separazioni') renderSeps();
+  if (name === 'layout') renderLayout();
+  if (name === 'aula') sortSeatsRespect();
+}
+
+// --- GESTIONE CLASSI ---
+function renderListSel() {
+  const sel = document.getElementById('listSel');
+  sel.innerHTML = Object.keys(D.lists).map(k => `<option value="${k}" ${k===D.cur?'selected':''}>${k}</option>`).join('');
+}
+function switchList(n) { D.cur = n; saveData(); renderAll(); }
+function createList() {
+  const n = prompt("Nome della nuova classe:");
+  if (!n) return;
+  if (!D.lists[n]) D.lists[n] = { students: [], seps: [], layout: { r:2, g:2, d:4, name:'Standard' } };
+  D.cur = n; saveData(); renderAll();
+}
+
+// --- STUDENTI ---
+function addStudent() {
+  const inp = document.getElementById('nameInput');
+  const n = inp.value.trim();
+  if (!n || CL().students.includes(n)) { if(n) inp.select(); return; }
+  CL().students.push(n);
+  saveData(); inp.value = ''; inp.focus(); renderStudents(); renderSeps();
+}
+
+function processBulkText(text) {
+  if (!text.trim()) return;
+  const names = text.split(/[\n,;]+/).map(n => n.trim()).filter(n => n.length > 0);
+  let added = 0;
+  names.forEach(n => {
+    if (!CL().students.includes(n)) { CL().students.push(n); added++; }
+  });
+  
+  const btn = document.getElementById('bulkBtn');
+  const oldText = btn.innerText;
+  
+  if (added > 0) { 
+    saveData(); renderStudents(); renderSeps(); 
+    btn.innerText = `✓ AGGIUNTI ${added}!`;
+    btn.style.borderColor = "#00897b"; btn.style.color = "#00897b";
+  } else { 
+    btn.innerText = `GIÀ IN LISTA`;
+    btn.style.borderColor = "#d4622a"; btn.style.color = "#d4622a";
+  }
+  
+  setTimeout(() => {
+    btn.innerText = oldText;
+    btn.style.borderColor = ""; btn.style.color = "";
+  }, 2000);
+}
+
+function addBulkStudents() {
+  const txtArea = document.getElementById('bulkInput');
+  processBulkText(txtArea.value);
+  txtArea.value = '';
+}
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) { processBulkText(e.target.result); };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+function removeStudent(i) {
+  const name = CL().students[i];
+  CL().students.splice(i, 1);
+  CL().seps = CL().seps.filter(s => s[0] !== name && s[1] !== name);
+  saveData(); renderStudents(); renderSeps();
+}
+function clearStudents() {
+  if (confirm('Vuoi davvero svuotare la lista studenti?')) {
+    CL().students = []; CL().seps = []; saveData(); renderStudents(); renderSeps();
+  }
+}
+function renderStudents() {
+  const s = CL().students;
+  document.getElementById('studChips').innerHTML = s.map((n, i) => `<div class="chip"><span>${n}</span><span class="del" onclick="removeStudent(${i})">×</span></div>`).join('');
+  const T = tot(CL().layout);
+  document.getElementById('studInfo').innerHTML = `<b>${s.length}</b> studenti in lista | <b>${T}</b> posti disponibili (${Math.max(0, T - s.length)} liberi).`;
+}
+
+// --- REGOLE ---
+function renderSepSelects() {
+  const s = CL().students;
+  const opts = `<option value="">Seleziona...</option>` + s.map(n => `<option value="${n}">${n}</option>`).join('');
+  document.getElementById('sepA').innerHTML = opts;
+  document.getElementById('sepB').innerHTML = opts;
+}
+function addSep() {
+  const a = document.getElementById('sepA').value;
+  const b = document.getElementById('sepB').value;
+  if (!a || !b || a === b) return;
+  if (!CL().seps.some(s => (s[0]===a && s[1]===b) || (s[0]===b && s[1]===a))) {
+    CL().seps.push([a, b]); saveData(); renderSeps();
+  }
+}
+function removeSep(i) { CL().seps.splice(i, 1); saveData(); renderSeps(); }
+function renderSeps() {
+  renderSepSelects();
+  const list = document.getElementById('sepList');
+  if (!CL().seps.length) return list.innerHTML = '<span class="info-text">Nessuna regola impostata.</span>';
+  list.innerHTML = CL().seps.map((s, i) => 
+    `<div class="chip"><span>${s[0]} <b>≠</b> ${s[1]}</span><span class="del" onclick="removeSep(${i})">×</span></div>`
+  ).join('');
+}
+
+// --- LAYOUT ---
+function getMiniGrid(r, g, d) {
+  let h = '<div class="mini-grid">';
+  for(let i=0; i<r; i++) {
+    h += '<div class="mini-row">';
+    for(let j=0; j<g; j++) {
+      h += '<div class="mini-group">';
+      for(let k=0; k<d; k++) h += '<div class="mini-desk"></div>';
+      h += '</div>';
+    }
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+
+function renderLayout() {
+  const l = CL().layout;
+  document.getElementById('layoutCards').innerHTML = D.savedLayouts.map((p, i) => 
+    `<div class="layout-card ${p.r===l.r && p.g===l.g && p.d===l.d && p.name===l.name ? 'sel' : ''}" onclick="applyPreset(${i})">
+      <div class="del-layout" onclick="event.stopPropagation(); deleteLayout(${i})" title="Elimina layout">×</div>
+      <div class="l-title">${p.name}</div>
+      <div class="l-desc">${p.r} file x ${p.g} gr. da ${p.d}</div>
+      ${getMiniGrid(p.r, p.g, p.d)}
+    </div>`
+  ).join('');
+}
+
+function applyPreset(idx) { 
+  const p = D.savedLayouts[idx];
+  CL().layout = { r: p.r, g: p.g, d: p.d, name: p.name }; 
+  saveData(); 
+  renderLayout(); 
+  renderStudents(); 
+}
+
+function addNewLayout() {
+  const name = document.getElementById('nlName').value.trim() || 'Aula Personalizzata';
+  const r = parseInt(document.getElementById('nlR').value);
+  const g = parseInt(document.getElementById('nlG').value);
+  const d = parseInt(document.getElementById('nlD').value);
+  
+  if(!r || !g || !d || r<1 || g<1 || d<1) return alert("Inserisci valori validi per righe, gruppi e banchi.");
+
+  D.savedLayouts.push({ name, r, g, d });
+  CL().layout = { name, r, g, d };
+  saveData();
+  renderLayout();
+  renderStudents();
+
+  document.getElementById('nlName').value = '';
+  document.getElementById('nlR').value = '';
+  document.getElementById('nlG').value = '';
+  document.getElementById('nlD').value = '';
+}
+
+function deleteLayout(idx) {
+  if(confirm("Vuoi davvero eliminare questa struttura salvata?")) {
+    D.savedLayouts.splice(idx, 1);
+    saveData();
+    renderLayout();
+  }
+}
+
+// --- ESTRAZIONE ---
+function buildAdjacency(l) {
+  const adj = {}; const T = tot(l);
+  for(let i=0; i<T; i++) adj[i] = new Set();
+  for(let r=0; r<l.r; r++) {
+    const rStart = r * l.g * l.d;
+    for(let g=0; g<l.g; g++) {
+      const gStart = rStart + g * l.d;
+      for(let d=0; d<l.d; d++) {
+        const idx = gStart + d;
+        if(d>0) { adj[idx].add(idx-1); adj[idx-1].add(idx); }
+      }
+    }
+    for(let g=0; g<l.g-1; g++) {
+      const gA = rStart + g * l.d;
+      const gB = rStart + (g+1) * l.d;
+      adj[gA+l.d-1].add(gB); adj[gB].add(gA+l.d-1);
+    }
+    if(r > 0) {
+      const pRow = (r-1) * l.g * l.d;
+      for(let i=0; i<l.g*l.d; i++) { adj[rStart+i].add(pRow+i); adj[pRow+i].add(rStart+i); }
+    }
+  }
+  return adj;
+}
+
+function shuffle(arr) { const a=[...arr]; for(let i=a.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function sortSeatsPure() {
+  const arr = shuffle(CL().students).slice(0, tot(CL().layout));
+  renderClassroom(arr, CL().layout, new Set(), -1);
+}
+
+function sortSeatsRespect() {
+  const s = CL().students; const l = CL().layout; const T = tot(l); const seps = CL().seps;
+  if (!seps.length) return sortSeatsPure();
+
+  const adj = buildAdjacency(l);
+  let best = null, bestViol = Infinity;
+
+  for(let t=0; t<2500; t++) {
+    const arr = shuffle(s).slice(0, T);
+    let viols = 0; const violSet = new Set();
+    
+    for(const [a, b] of seps) {
+      const ia = arr.indexOf(a), ib = arr.indexOf(b);
+      if(ia !== -1 && ib !== -1 && adj[ia].has(ib)) {
+        viols++; violSet.add(ia); violSet.add(ib);
+      }
+    }
+    if(viols < bestViol) { bestViol = viols; best = { arr: [...arr], viols, violSet: new Set(violSet) }; }
+    if(viols === 0) break;
+  }
+  renderClassroom(best.arr, l, best.violSet, best.viols);
+}
+
+function renderClassroom(assigned, l, violSet, violCount) {
+  const T = tot(l); let idx = 0, html = '';
+  for(let r=0; r<l.r; r++) {
+    html += `<div class="desk-row">`;
+    for(let g=0; g<l.g; g++) {
+      html += `<div class="desk-group">`;
+      for(let d=0; d<l.d; d++) {
+        const name = assigned[idx] || null;
+        const viol = violSet && violSet.has(idx);
+        html += `<div class="desk ${name ? 'filled' : 'empty'} ${viol ? 'violation' : ''}">
+          <span class="desk-num">${idx+1}</span>
+          ${name ? `<span class="desk-name">${name}</span>` : ''}
+        </div>`;
+        idx++;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+  document.getElementById('clGrid').innerHTML = html;
+
+  const msgs = document.getElementById('clMsgs');
+  const s = CL().students; let m = '';
+  
+  if(s.length > T) m += `<div class="msg-box err">⚠️ Ci sono ${s.length} studenti ma solo ${T} banchi. Aggiungi banchi nel Layout.</div>`;
+  if(violCount > 0) m += `<div class="msg-box err">❌ ${violCount} regole non rispettate (in rosso). Impossibile matematicamente per questa struttura.</div>`;
+  else if(violCount === 0 && CL().seps.length > 0) m += `<div class="msg-box ok">✅ Tutte le regole di separazione rispettate.</div>`;
+  
+  msgs.innerHTML = m;
+}
+
+// --- AVVIO SICURO ---
+function renderAll() { 
+  try {
+    renderListSel(); renderStudents(); renderSeps(); renderLayout(); 
+  } catch (e) {
+    console.error("Errore fatale di rendering:", e);
+  }
+}
+renderAll();
+</script>
+</body>
+</html>
